@@ -26,3 +26,5 @@ CMakeFiles/
 CMakeCache.txt
 .ninja_log
 .ninja_deps
+obj/
+**/obj/

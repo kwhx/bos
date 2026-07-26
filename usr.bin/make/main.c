@@ -140,6 +140,8 @@ __RCSID("$NetBSD: main.c,v 1.233 2015/09/10 17:15:11 sjg Exp $");
 #include "pathnames.h"
 #include "trace.h"
 
+FILE *debug_file;
+
 #ifdef USE_IOVEC
 #include <sys/uio.h>
 #endif
