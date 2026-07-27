@@ -1,0 +1,3 @@
+mkdep-test.o: /tmp/mkdep-test.c
+mkdep-test.o: 
+mkdep-test.o: /usr/include/stdc-predef.h

@@ -2,6 +2,6 @@
 #define __SCONST_H__
 
 #include "kernel/const.h"
-#include "kernel/procoffsets.h"
+#include "procoffsets.h"
 
 #endif /* __SCONST_H__ */

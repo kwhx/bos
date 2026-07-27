@@ -99,6 +99,7 @@ dir.mmc:=	minix/drivers/storage/mmc
 .if ${LDSTATIC} == "-dynamic"
 RAMDISK_DYNAMIC=	 1
 PROGRAMS+=		ld.elf_so
+dir.ld.elf_so:=	libexec/ld.elf_so
 PROG_LIBS+=		libc
 PROG_MINIXLIBS+=	libterminfo
 .endif
@@ -119,8 +120,17 @@ CLEANFILES += ${.OBJDIR}/etc/*
 # Tool to bootstrap the password db
 TOOL_PWD_MKDB?= ${NETBSDSRCDIR}/usr.sbin/pwd_mkdb/pwd_mkdb
 
-# Remove "drivers/storage/ramdisk" component from path
-PROGROOT:= ${.OBJDIR:S,/minix/drivers/storage/ramdisk,,}
+# Resolve each program's actual object directory instead of guessing one
+# global object root.
+.for prog in ${PROGRAMS}
+OBJDIR.${prog}!= cd ${NETBSDSRCDIR}/${dir.${prog}} && ${PRINTOBJDIR}
+.endfor
+.for lib in ${PROG_LIBS}
+OBJDIR.${lib}.so.0!= cd ${NETBSDSRCDIR}/minix/lib/${lib} && ${PRINTOBJDIR}
+.endfor
+.for lib in ${PROG_MINIXLIBS}
+OBJDIR.${lib}.so.0!= cd ${NETBSDSRCDIR}/minix/lib/${lib} && ${PRINTOBJDIR}
+.endfor
 
 # Generate dependencies rules for config files
 .for etc in ${ETC}
@@ -148,32 +158,32 @@ ${file}: ${NETBSDSRCDIR}/minix/drivers/storage/ramdisk/${file} .PHONY
 .for lib in ${PROG_LIBS}
 PROGRAMS+= ${lib}.so.0
 CLEANFILES += ${lib}.so.0
-${lib}.so.0:${PROGROOT}/lib/${lib}/${lib}.so.0
+${lib}.so.0:${OBJDIR.${lib}.so.0}/${lib}.so.0
 	${INSTALL} $> $@
 
 # BJG - Don't invoke parallel Makes
-#${PROGROOT}/lib/${lib}/${lib}.so.0:
-#	${MAKE} -C ${NETBSDSRCDIR}/lib/${lib} all
+#${OBJDIR.${lib}.so.0}/${lib}.so.0:
+#	${MAKE} -C ${NETBSDSRCDIR}/minix/lib/${lib} all
 .endfor
 
 .for lib in ${PROG_MINIXLIBS}
 PROGRAMS+= ${lib}.so.0
 CLEANFILES += ${lib}.so.0
-${lib}.so.0:${PROGROOT}/minix/lib/${lib}/${lib}.so.0
+${lib}.so.0:${OBJDIR.${lib}.so.0}/${lib}.so.0
 	${INSTALL} $> $@
 
 # BJG - Don't invoke parallel Makes
-#${PROGROOT}/minix/lib/${lib}/${lib}.so.0:
+#${OBJDIR.${lib}.so.0}/${lib}.so.0:
 #	${MAKE} -C ${NETBSDSRCDIR}/minix/lib/${lib} all
 .endfor
 
 # Generate dependencies rules for binaries
 .for prog in ${PROGRAMS}
-${prog}: ${PROGROOT}/${dir.${prog}}/${prog}
+${prog}: ${OBJDIR.${prog}}/${prog}
 	${INSTALL} $> $@
 
 # BJG - don't invoke parallel Makes
-#${PROGROOT}/${dir.${prog}}/${prog}:
+#${OBJDIR.${prog}}/${prog}:
 #	${MAKE} -C ${NETBSDSRCDIR}/${dir.${prog}} all
 .endfor # prog
 

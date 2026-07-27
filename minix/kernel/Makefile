@@ -33,6 +33,7 @@ CPPFLAGS+= -I${NETBSDSRCDIR}/minix
 
 # kernel headers are always called through kernel/*.h, this
 # time for generated headers, during cross compilation
+CPPFLAGS+= -I${.OBJDIR}
 CPPFLAGS+= -I${.OBJDIR}/..
 
 # Machine-dependent headers, order is important! 

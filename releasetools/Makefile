@@ -3,28 +3,27 @@
 
 GEN_FILES=	*.bak image kernel *.iso *.iso.gz cdfdimage rootimage src
 
-# LSC detect where were built the objects files
-PROGROOT:= ..
-.if "${MAKEOBJDIR:S,${.CURDIR},,}" != ""
-PROGROOT:= ${MAKEOBJDIR:S,releasetools,,}
-.endif
+# Resolve each component's real object directory instead of guessing a
+# shared object-root layout.
+KERNEL_OBJDIR!=	cd ${NETBSDSRCDIR}/minix/kernel && ${PRINTOBJDIR}
+KERNEL=	${KERNEL_OBJDIR}/kernel
 
-# Specify the programs that are part of the system image.
-KERNEL= ${PROGROOT}/minix/kernel/kernel
-
-# PROGRAMS are in the order they should be loaded by boot
-PROGRAMS+= ${PROGROOT}/minix/servers/ds/ds
-PROGRAMS+= ${PROGROOT}/minix/servers/rs/rs
-PROGRAMS+= ${PROGROOT}/minix/servers/pm/pm
-PROGRAMS+= ${PROGROOT}/minix/servers/sched/sched
-PROGRAMS+= ${PROGROOT}/minix/servers/vfs/vfs
-PROGRAMS+= ${PROGROOT}/minix/drivers/storage/memory/memory
-PROGRAMS+= ${PROGROOT}/minix/drivers/tty/tty/tty
-PROGRAMS+= ${PROGROOT}/minix/servers/mib/mib
-PROGRAMS+= ${PROGROOT}/minix/servers/vm/vm
-PROGRAMS+= ${PROGROOT}/minix/fs/pfs/pfs
-PROGRAMS+= ${PROGROOT}/minix/fs/mfs/mfs
-PROGRAMS+= ${PROGROOT}/sbin/init/init
+.for prog srcdir in \
+	ds minix/servers/ds \
+	rs minix/servers/rs \
+	pm minix/servers/pm \
+	sched minix/servers/sched \
+	vfs minix/servers/vfs \
+	memory minix/drivers/storage/memory \
+	tty minix/drivers/tty/tty \
+	mib minix/servers/mib \
+	vm minix/servers/vm \
+	pfs minix/fs/pfs \
+	mfs minix/fs/mfs \
+	init sbin/init
+PROGOBJDIR.${prog}!=	cd ${NETBSDSRCDIR}/${srcdir} && ${PRINTOBJDIR}
+PROGRAMS+= ${PROGOBJDIR.${prog}}/${prog}
+.endfor
 
 all usage help:
 	@echo " " >&2
